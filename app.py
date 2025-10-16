@@ -243,6 +243,11 @@ def get_auschwitz_data():
     """API路由 - 返回奥斯维辛图片数据"""
     return jsonify(AUSCHWITZ_IMAGES_DATA)
 
+@app.route('/panorama')
+def panorama():
+    """360度全景观看页面"""
+    return render_template('panorama.html')
+
 if __name__ == '__main__':
     # 支持 Zeabur 和本地开发环境
     # Zeabur 使用 PORT 环境变量，本地默认使用 5000

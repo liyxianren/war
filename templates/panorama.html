@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>360° 全景观看 - 奥斯维辛集中营</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/panorama.css') }}">
+    <!-- Pannellum CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css">
+</head>
+<body>
+    <!-- 返回按钮 -->
+    <a href="{{ url_for('auschwitz') }}" class="back-button">← 返回展览</a>
+
+    <!-- 全景容器 -->
+    <div id="panorama-container"></div>
+
+    <!-- 控制面板 -->
+    <div class="control-panel">
+        <div class="panel-header">
+            <h2 class="panel-title">360° 全景观看</h2>
+            <p class="panel-subtitle">使用鼠标拖拽或触摸滑动进行浏览</p>
+        </div>
+
+        <div class="scene-buttons">
+            <button class="scene-btn active" data-scene="door">
+                <span class="btn-icon">🚪</span>
+                <span class="btn-text">大门全景</span>
+            </button>
+            <button class="scene-btn" data-scene="room">
+                <span class="btn-icon">🏠</span>
+                <span class="btn-text">房间全景</span>
+            </button>
+        </div>
+
+        <div class="scene-info">
+            <h3 class="info-title">大门全景</h3>
+            <p class="info-description">这是奥斯维辛集中营标志性的主入口大门。铁门上刻着"ARBEIT MACHT FREI"(劳动使人自由)的字样，这个入口是数百万受难者进入死亡营地的第一道门，成为了历史上最具象征意义的悲剧符号。</p>
+        </div>
+
+        <div class="control-tips">
+            <div class="tip-item">
+                <span class="tip-icon">🖱️</span>
+                <span class="tip-text">拖拽旋转</span>
+            </div>
+            <div class="tip-item">
+                <span class="tip-icon">🔍</span>
+                <span class="tip-text">滚轮缩放</span>
+            </div>
+            <div class="tip-item">
+                <span class="tip-icon">📱</span>
+                <span class="tip-text">触摸滑动</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pannellum JS -->
+    <script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
+
+    <script>
+        // 场景配置
+        const scenes = {
+            door: {
+                title: '大门全景',
+                description: '这是奥斯维辛集中营标志性的主入口大门。铁门上刻着"ARBEIT MACHT FREI"(劳动使人自由)的字样,这个入口是数百万受难者进入死亡营地的第一道门，成为了历史上最具象征意义的悲剧符号。',
+                image: "{{ url_for('static', filename='3D/door.png') }}"
+            },
+            room: {
+                title: '房间全景',
+                description: '这是奥斯维辛集中营内部的房间场景。在这些狭小拥挤的空间里，数百名囚犯被迫生活在极其恶劣的环境中。这些房间见证了无数的苦难与泪水，是纳粹系统性迫害的直接证据。',
+                image: "{{ url_for('static', filename='3D/rom.png') }}"
+            }
+        };
+
+        let viewer;
+        let currentScene = 'door';
+
+        // 初始化全景查看器
+        function initViewer(sceneId) {
+            if (viewer) {
+                viewer.destroy();
+            }
+
+            viewer = pannellum.viewer('panorama-container', {
+                type: 'equirectangular',
+                panorama: scenes[sceneId].image,
+                autoLoad: true,
+                showControls: false,
+                mouseZoom: true,
+                draggable: true,
+                touchPanSpeedCoeffFactor: 1,
+                showFullscreenCtrl: true,
+                showZoomCtrl: true,
+                keyboardZoom: true,
+                autoRotate: -2,
+                autoRotateInactivityDelay: 3000,
+                pitch: 0,
+                yaw: 0,
+                hfov: 100,
+                minHfov: 50,
+                maxHfov: 120,
+                friction: 0.15
+            });
+
+            // 更新场景信息
+            updateSceneInfo(sceneId);
+        }
+
+        // 更新场景信息
+        function updateSceneInfo(sceneId) {
+            const scene = scenes[sceneId];
+            document.querySelector('.info-title').textContent = scene.title;
+            document.querySelector('.info-description').textContent = scene.description;
+
+            // 更新按钮状态
+            document.querySelectorAll('.scene-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.scene === sceneId) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+
+        // 场景切换事件
+        document.querySelectorAll('.scene-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const sceneId = this.dataset.scene;
+                if (sceneId !== currentScene) {
+                    currentScene = sceneId;
+                    initViewer(sceneId);
+                }
+            });
+        });
+
+        // 页面加载完成后初始化
+        window.addEventListener('load', function() {
+            initViewer('door');
+        });
+
+        // 响应式处理
+        window.addEventListener('resize', function() {
+            if (viewer) {
+                viewer.resize();
+            }
+        });
+
+        // 页面卸载时清理
+        window.addEventListener('beforeunload', function() {
+            if (viewer) {
+                viewer.destroy();
+            }
+        });
+    </script>
+</body>
+</html>
