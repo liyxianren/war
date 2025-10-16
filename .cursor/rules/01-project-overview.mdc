@@ -1,0 +1,70 @@
+---
+alwaysApply: true
+---
+
+# Auschwitz Visual Archive Project Overview
+
+This project is a digital museum website that provides a visual archive of the Auschwitz concentration camp. The goal is to create an immersive, educational online experience that preserves historical memory through interactive panoramic imagery.
+
+## Project Mission
+Create a respectful, educational, and accessible online platform that allows visitors to explore Auschwitz through panoramic imagery, providing historical context and preservation of memory.
+
+## Technology Stack
+
+### Backend
+- **Framework**: Flask (Python)
+- **Purpose**: Serve HTML templates, manage routes, handle image processing and API endpoints
+- **Main entry**: `app.py` or `main.py`
+
+### Frontend
+- **Technologies**: HTML5, CSS3, Vanilla JavaScript
+- **Purpose**: Create interactive panoramic viewers, responsive UI, and educational content display
+
+### AI Integration
+- AI-generated panoramic images stored in organized directories
+- Images processed and served through Flask routes
+
+## Core Features
+
+1. **Panoramic Image Viewer**
+   - 360° rotatable views using mouse drag
+   - Zoom in/out with mouse wheel
+   - Smooth transitions and responsive controls
+   - Support for high-resolution images
+
+2. **Virtual Museum Experience**
+   - Multiple rooms/locations within Auschwitz
+   - Historical information overlays
+   - Interactive hotspots for additional context
+
+3. **Responsive Design**
+   - Mobile-friendly interface
+   - Cross-browser compatibility
+   - Accessible navigation
+
+## Project Structure
+```
+war/
+├── app.py                 # Flask application entry point
+├── requirements.txt       # Python dependencies
+├── static/
+│   ├── css/              # Stylesheets
+│   ├── js/               # JavaScript files
+│   │   ├── panorama-viewer.js  # Main panoramic viewer
+│   │   └── utils.js      # Helper functions
+│   ├── images/           # Static images
+│   └── panoramas/        # AI-generated panoramic images
+├── templates/            # HTML templates
+│   ├── base.html        # Base template
+│   ├── index.html       # Homepage
+│   └── viewer.html      # Panorama viewer page
+└── Image/               # Source images
+```
+
+## Development Principles
+
+1. **Respectful Design**: Maintain appropriate tone and design choices given the historical significance
+2. **Performance**: Optimize large panoramic images for web delivery
+3. **Accessibility**: Ensure content is accessible to all users
+4. **Education First**: Prioritize historical accuracy and educational value
+5. **Progressive Enhancement**: Start with basic functionality, enhance with JavaScript

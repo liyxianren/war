@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>历史记忆殿堂 - Historical Memory Hall</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/hall.css') }}">
+</head>
+<body>
+    <!-- 背景装饰 -->
+    <div class="background-decoration">
+        <div class="decoration-circle decoration-1"></div>
+        <div class="decoration-circle decoration-2"></div>
+        <div class="decoration-circle decoration-3"></div>
+    </div>
+
+    <!-- 主容器 -->
+    <div class="hall-container">
+        <!-- 头部 -->
+        <header class="hall-header">
+            <h1 class="hall-title">
+                <span class="title-main">历史记忆殿堂</span>
+                <span class="title-sub">Historical Memory Hall</span>
+            </h1>
+            <p class="hall-motto">
+                "那些忘记过去的人，注定要重蹈覆辙"
+            </p>
+            <p class="hall-description">
+                这里记录着人类历史上最重要的时刻，既有辉煌的成就，也有沉重的教训。<br>
+                通过深入的历史场景重现和详细的细节分析，让我们铭记历史，珍惜当下，展望未来。
+            </p>
+        </header>
+
+        <!-- 展览区 -->
+        <main class="exhibitions-section">
+            <h2 class="section-title">历史展览</h2>
+            <div class="exhibitions-grid">
+                {% for exhibition in exhibitions %}
+                <article class="exhibition-card {{ exhibition.status }}">
+                    {% if exhibition.status == 'available' %}
+                    <a href="{{ exhibition.url }}" class="card-link">
+                        <!-- 图片区 -->
+                        <div class="card-image">
+                            {% if exhibition.image %}
+                            <img src="{{ url_for('static', filename=exhibition.image) }}" alt="{{ exhibition.name }}">
+                            {% endif %}
+                            <div class="card-overlay">
+                                <span class="enter-text">进入展览 →</span>
+                            </div>
+                        </div>
+
+                        <!-- 内容区 -->
+                        <div class="card-content">
+                            <h3 class="card-title">{{ exhibition.name }}</h3>
+                            <p class="card-subtitle">{{ exhibition.subtitle }}</p>
+                            <p class="card-description">{{ exhibition.description }}</p>
+                            <div class="card-footer">
+                                <span class="status-badge available">可参观</span>
+                            </div>
+                        </div>
+                    </a>
+                    {% else %}
+                    <div class="card-coming-soon">
+                        <div class="card-image coming-soon-image">
+                            <div class="coming-soon-icon">🔒</div>
+                        </div>
+                        <div class="card-content">
+                            <h3 class="card-title">{{ exhibition.name }}</h3>
+                            <p class="card-subtitle">{{ exhibition.subtitle }}</p>
+                            <p class="card-description">{{ exhibition.description }}</p>
+                            <div class="card-footer">
+                                <span class="status-badge coming-soon">即将开放</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </article>
+                {% endfor %}
+            </div>
+        </main>
+
+        <!-- 项目简介 -->
+        <section class="about-section">
+            <div class="about-content">
+                <h2 class="section-title">关于本项目</h2>
+                <div class="about-grid">
+                    <div class="about-card">
+                        <div class="about-icon">🎓</div>
+                        <h3>教育使命</h3>
+                        <p>通过真实的历史影像和深入的细节分析，让观众全面了解历史事件的来龙去脉，从而更好地理解历史对当代的意义。</p>
+                    </div>
+                    <div class="about-card">
+                        <div class="about-icon">🔍</div>
+                        <h3>细节观察</h3>
+                        <p>每张历史图片都配有详细的细节解析，从建筑结构到历史背景，从个人命运到时代影响，多维度呈现历史的真实面貌。</p>
+                    </div>
+                    <div class="about-card">
+                        <div class="about-icon">💭</div>
+                        <h3>历史反思</h3>
+                        <p>历史不仅是过去的记录，更是现在和未来的镜子。通过了解历史的教训，我们能够更好地珍惜和平，尊重生命。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 页脚 -->
+        <footer class="hall-footer">
+            <div class="footer-content">
+                <p class="footer-text">历史记忆殿堂 | Historical Memory Hall</p>
+                <p class="footer-copyright">&copy; 2025 历史教育项目 | 铭记历史，珍爱和平</p>
+                <p class="footer-note">本项目致力于历史教育和和平教育，所有内容仅供学习参考</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // 卡片入场动画
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.exhibition-card');
+            cards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 150);
+            });
+
+            // 关于卡片动画
+            const aboutCards = document.querySelectorAll('.about-card');
+            const observerOptions = {
+                threshold: 0.2,
+                rootMargin: '0px 0px -100px 0px'
+            };
+
+            const observer = new IntersectionObserver(function(entries) {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+
+            aboutCards.forEach(card => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(30px)';
+                card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                observer.observe(card);
+            });
+        });
+
+        // 背景装饰动画
+        function animateDecorations() {
+            const decorations = document.querySelectorAll('.decoration-circle');
+            decorations.forEach((decoration, index) => {
+                const duration = 20 + (index * 5);
+                decoration.style.animation = `float ${duration}s ease-in-out infinite`;
+            });
+        }
+
+        animateDecorations();
+    </script>
+</body>
+</html>

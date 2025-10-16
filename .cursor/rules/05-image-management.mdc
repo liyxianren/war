@@ -1,0 +1,257 @@
+---
+description: Guidelines for managing AI-generated panoramic images and optimization
+---
+
+# Image Management and Optimization
+
+## Panoramic Image Requirements
+
+### Format Specifications
+- **Primary format**: JPEG for broad compatibility
+- **Alternative**: WebP for modern browsers (smaller file size)
+- **Aspect ratio**: 2:1 (equirectangular projection)
+- **Recommended resolutions**:
+  - High quality: 8192 × 4096 pixels
+  - Medium quality: 4096 × 2048 pixels
+  - Mobile/preview: 2048 × 1024 pixels
+
+### File Naming Convention
+```
+[location-name]-[resolution].jpg
+
+Examples:
+- main-gate-8k.jpg
+- barracks-4k.jpg
+- memorial-2k.jpg
+```
+
+## Directory Structure
+
+```
+static/panoramas/
+├── high/              # High resolution (8K) for desktop
+│   ├── main-gate.jpg
+│   ├── barracks.jpg
+│   └── memorial.jpg
+├── medium/            # Medium resolution (4K) for tablet
+│   ├── main-gate.jpg
+│   ├── barracks.jpg
+│   └── memorial.jpg
+├── mobile/            # Low resolution (2K) for mobile
+│   ├── main-gate.jpg
+│   ├── barracks.jpg
+│   └── memorial.jpg
+└── thumbnails/        # Small previews for navigation
+    ├── main-gate.jpg
+    ├── barracks.jpg
+    └── memorial.jpg
+```
+
+## Image Processing with Python
+
+### Using Pillow for Image Optimization
+
+```python
+from PIL import Image
+import os
+
+def optimize_panorama(input_path, output_dir, quality=85):
+    """
+    Optimize panoramic image and create multiple resolutions
+    """
+    img = Image.open(input_path)
+    
+    # Ensure aspect ratio is 2:1
+    width, height = img.size
+    if width / height != 2:
+        print(f"Warning: Image {input_path} is not 2:1 aspect ratio")
+    
+    # Create different resolutions
+    resolutions = {
+        'high': (8192, 4096),
+        'medium': (4096, 2048),
+        'mobile': (2048, 1024),
+        'thumbnail': (512, 256)
+    }
+    
+    base_name = os.path.splitext(os.path.basename(input_path))[0]
+    
+    for size_name, (w, h) in resolutions.items():
+        # Resize image
+        resized = img.resize((w, h), Image.Resampling.LANCZOS)
+        
+        # Create output directory
+        size_dir = os.path.join(output_dir, size_name)
+        os.makedirs(size_dir, exist_ok=True)
+        
+        # Save JPEG
+        jpeg_path = os.path.join(size_dir, f"{base_name}.jpg")
+        resized.save(jpeg_path, 'JPEG', quality=quality, optimize=True)
+        
+        # Save WebP for modern browsers
+        webp_path = os.path.join(size_dir, f"{base_name}.webp")
+        resized.save(webp_path, 'WEBP', quality=quality)
+        
+        print(f"Created {size_name}: {jpeg_path}")
+
+def batch_process_panoramas(input_dir, output_dir):
+    """
+    Process all panoramas in a directory
+    """
+    for filename in os.listdir(input_dir):
+        if filename.lower().endswith(('.jpg', '.jpeg', '.png')):
+            input_path = os.path.join(input_dir, filename)
+            optimize_panorama(input_path, output_dir)
+```
+
+## Responsive Image Loading
+
+### Flask Route for Responsive Images
+```python
+from flask import request
+
+@app.route('/panorama/<location>')
+def serve_panorama(location):
+    """
+    Serve appropriate panorama based on device
+    """
+    # Detect device type from user agent or explicit parameter
+    device_type = request.args.get('device', 'desktop')
+    
+    resolution_map = {
+        'mobile': 'mobile',
+        'tablet': 'medium',
+        'desktop': 'high'
+    }
+    
+    resolution = resolution_map.get(device_type, 'medium')
+    
+    # Check for WebP support
+    accept = request.headers.get('Accept', '')
+    extension = 'webp' if 'image/webp' in accept else 'jpg'
+    
+    filename = f"{location}.{extension}"
+    return send_from_directory(
+        f'static/panoramas/{resolution}',
+        filename
+    )
+```
+
+### JavaScript Responsive Loading
+```javascript
+function loadPanoramaResponsive(location) {
+    // Detect device and screen size
+    const width = window.innerWidth;
+    let quality;
+    
+    if (width < 768) {
+        quality = 'mobile';
+    } else if (width < 1920) {
+        quality = 'medium';
+    } else {
+        quality = 'high';
+    }
+    
+    // Check WebP support
+    const supportsWebP = document.createElement('canvas')
+        .toDataURL('image/webp')
+        .indexOf('data:image/webp') === 0;
+    
+    const extension = supportsWebP ? 'webp' : 'jpg';
+    
+    return `/static/panoramas/${quality}/${location}.${extension}`;
+}
+```
+
+## Progressive Loading
+
+Implement progressive image loading for better user experience:
+
+```javascript
+class ProgressivePanoramaLoader {
+    constructor(location, canvas) {
+        this.location = location;
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+    }
+    
+    async load() {
+        // Load low-res first for quick preview
+        const lowRes = await this.loadImage('mobile');
+        this.render(lowRes);
+        
+        // Then load full resolution
+        const highRes = await this.loadImage('high');
+        this.render(highRes);
+    }
+    
+    loadImage(quality) {
+        return new Promise((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = reject;
+            img.src = `/static/panoramas/${quality}/${this.location}.jpg`;
+        });
+    }
+    
+    render(image) {
+        // Render image to canvas
+        this.ctx.drawImage(image, 0, 0, this.canvas.width, this.canvas.height);
+    }
+}
+```
+
+## Metadata Management
+
+Create a JSON file to store panorama metadata:
+
+```json
+{
+  "panoramas": [
+    {
+      "id": "main-gate",
+      "name": "Main Gate (Arbeit Macht Frei)",
+      "description": "Historical description...",
+      "coordinates": {
+        "lat": 50.0357,
+        "lng": 19.1783
+      },
+      "year_photographed": 2024,
+      "resolutions": ["high", "medium", "mobile"],
+      "formats": ["jpg", "webp"],
+      "hotspots": [
+        {
+          "yaw": 45,
+          "pitch": 0,
+          "title": "Inscription",
+          "description": "The infamous inscription..."
+        }
+      ]
+    }
+  ]
+}
+```
+
+## Performance Monitoring
+
+Track image loading performance:
+
+```javascript
+function monitorImageLoad(imageSrc) {
+    const startTime = performance.now();
+    
+    const img = new Image();
+    img.onload = () => {
+        const loadTime = performance.now() - startTime;
+        console.log(`Image loaded in ${loadTime.toFixed(2)}ms`);
+        
+        // Send analytics if needed
+        sendAnalytics('image_load', {
+            src: imageSrc,
+            time: loadTime,
+            size: img.naturalWidth + 'x' + img.naturalHeight
+        });
+    };
+    img.src = imageSrc;
+}
+```

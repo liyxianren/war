@@ -1,0 +1,222 @@
+---
+alwaysApply: true
+---
+
+# Development Best Practices
+
+## Code Quality Standards
+
+### Python (Flask Backend)
+- Follow PEP 8 style guidelines
+- Use type hints for function parameters and return values
+- Write docstrings for all functions and classes
+- Keep functions focused and under 50 lines when possible
+- Use list comprehensions and generators for efficiency
+
+### JavaScript (Frontend)
+- Use ES6+ syntax (const/let, arrow functions, classes)
+- Follow consistent naming conventions:
+  - camelCase for variables and functions
+  - PascalCase for classes
+  - UPPER_CASE for constants
+- Comment complex logic and algorithms
+- Avoid global variables; use modules or IIFE patterns
+
+### HTML/CSS
+- Use semantic HTML5 elements
+- Follow BEM methodology for CSS class naming
+- Keep CSS specificity low
+- Use CSS custom properties for theming
+- Validate HTML and ensure accessibility
+
+## Version Control
+
+### Git Workflow
+```bash
+# Feature branches
+git checkout -b feature/panorama-zoom
+git checkout -b fix/mobile-touch-support
+
+# Commit message format
+feat: Add zoom controls to panorama viewer
+fix: Correct touch event handling on mobile
+docs: Update README with setup instructions
+style: Format code according to style guide
+refactor: Simplify image loading logic
+```
+
+### Commit Best Practices
+- Make atomic commits (one logical change per commit)
+- Write clear, descriptive commit messages
+- Don't commit sensitive data or large binary files
+- Use .gitignore for generated files and dependencies
+
+## Testing Strategy
+
+### Frontend Testing
+- Test panorama viewer across browsers (Chrome, Firefox, Safari, Edge)
+- Verify touch controls on actual mobile devices
+- Test with different image resolutions and aspect ratios
+- Check performance with browser DevTools
+
+### Backend Testing
+- Test all Flask routes and error handlers
+- Verify image serving with different device parameters
+- Check security (path traversal, input validation)
+- Load testing for concurrent users
+
+### Manual Testing Checklist
+- [ ] Panorama rotation smooth and responsive
+- [ ] Zoom in/out works correctly
+- [ ] Mobile touch gestures function properly
+- [ ] Images load progressively
+- [ ] Historical information displays correctly
+- [ ] Navigation works across all pages
+- [ ] Accessible with keyboard navigation
+- [ ] Works with screen readers
+
+## Performance Optimization
+
+### Frontend Performance
+1. **Lazy loading**: Load panoramas only when needed
+2. **Image optimization**: Use appropriate resolution for device
+3. **Caching**: Implement browser caching for static assets
+4. **Minification**: Minify CSS and JavaScript in production
+5. **CDN**: Consider CDN for static assets if needed
+
+### Backend Performance
+1. **Caching**: Use Flask-Caching for API responses
+2. **Compression**: Enable gzip compression for responses
+3. **Static files**: Serve static files with proper cache headers
+4. **Database**: Use database for panorama metadata if scaling
+
+## Security Considerations
+
+### General Security
+- Validate all user inputs (even if minimal in this project)
+- Use HTTPS in production
+- Implement Content Security Policy headers
+- Keep dependencies up to date
+- Sanitize any user-generated content
+
+### Flask-Specific
+```python
+# Set security headers
+@app.after_request
+def set_security_headers(response):
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    response.headers['X-Frame-Options'] = 'DENY'
+    response.headers['X-XSS-Protection'] = '1; mode=block'
+    return response
+
+# Validate file paths
+import os
+from werkzeug.security import safe_join
+
+def safe_panorama_path(filename):
+    base_dir = app.config['PANORAMA_FOLDER']
+    return safe_join(base_dir, filename)
+```
+
+## Documentation Standards
+
+### Code Documentation
+- Comment complex algorithms and business logic
+- Use JSDoc comments for JavaScript functions
+- Write docstrings for Python functions
+- Include examples in documentation
+
+### Project Documentation
+- Keep README.md updated with:
+  - Project overview and mission
+  - Setup instructions
+  - Development guidelines
+  - Deployment process
+- Document API endpoints
+- Create user guide for content management
+
+## Accessibility Guidelines
+
+### WCAG 2.1 Level AA Compliance
+- Provide keyboard navigation for all interactive elements
+- Ensure sufficient color contrast (4.5:1 for normal text)
+- Include alt text for images
+- Support screen readers with ARIA labels
+- Make panorama controls accessible
+
+### Keyboard Navigation
+```javascript
+// Example keyboard controls for panorama viewer
+document.addEventListener('keydown', (e) => {
+    switch(e.key) {
+        case 'ArrowLeft':
+            viewer.rotateLeft();
+            break;
+        case 'ArrowRight':
+            viewer.rotateRight();
+            break;
+        case '+':
+        case '=':
+            viewer.zoomIn();
+            break;
+        case '-':
+            viewer.zoomOut();
+            break;
+    }
+});
+```
+
+## Error Handling
+
+### JavaScript Error Handling
+```javascript
+try {
+    viewer.loadPanorama(location);
+} catch (error) {
+    console.error('Failed to load panorama:', error);
+    showErrorMessage('Failed to load panoramic image. Please try again.');
+    // Log to error tracking service
+    logError(error);
+}
+```
+
+### Python Error Handling
+```python
+@app.errorhandler(Exception)
+def handle_exception(e):
+    # Log the error
+    app.logger.error(f'Unhandled exception: {str(e)}')
+    
+    # Return appropriate response
+    if isinstance(e, HTTPException):
+        return e
+    
+    return render_template('500.html'), 500
+```
+
+## Deployment Checklist
+
+### Pre-deployment
+- [ ] All tests passing
+- [ ] Code reviewed and approved
+- [ ] Documentation updated
+- [ ] Environment variables configured
+- [ ] Static files optimized and minified
+- [ ] Security headers configured
+- [ ] Error logging set up
+
+### Production Environment
+- [ ] Use production WSGI server (Gunicorn, uWSGI)
+- [ ] Configure reverse proxy (Nginx, Apache)
+- [ ] Set up SSL certificate
+- [ ] Enable logging and monitoring
+- [ ] Configure backup strategy
+- [ ] Set up automated deployments (optional)
+
+### Post-deployment
+- [ ] Verify all functionality works in production
+- [ ] Check performance and loading times
+- [ ] Monitor error logs
+- [ ] Test on multiple devices and browsers
+- [ ] Verify security headers
+- [ ] Set up uptime monitoring

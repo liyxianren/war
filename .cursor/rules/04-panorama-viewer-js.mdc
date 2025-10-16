@@ -1,0 +1,289 @@
+---
+globs: *.js
+---
+
+# JavaScript Panorama Viewer Implementation
+
+## Core Panorama Viewer Class
+
+The panorama viewer must support:
+1. 360° horizontal rotation via mouse drag
+2. Vertical tilt (limited range)
+3. Zoom in/out with mouse wheel
+4. Touch support for mobile devices
+5. Smooth animations and transitions
+
+### Main Implementation Pattern
+
+```javascript
+class PanoramaViewer {
+    constructor(canvasId, options = {}) {
+        this.canvas = document.getElementById(canvasId);
+        this.ctx = this.canvas.getContext('2d');
+        this.image = new Image();
+        
+        // Configuration
+        this.config = {
+            imagePath: options.imagePath,
+            fov: options.fov || 90,              // Field of view in degrees
+            minFov: options.minFov || 30,        // Max zoom in
+            maxFov: options.maxFov || 120,       // Max zoom out
+            rotationSpeed: options.rotationSpeed || 0.1,
+            autoRotate: options.autoRotate || false,
+            autoRotateSpeed: options.autoRotateSpeed || 0.5
+        };
+        
+        // View state
+        this.view = {
+            yaw: 0,      // Horizontal rotation (0-360)
+            pitch: 0,    // Vertical rotation (-90 to 90)
+            fov: this.config.fov,
+            zoom: 1
+        };
+        
+        // Interaction state
+        this.interaction = {
+            isDragging: false,
+            lastX: 0,
+            lastY: 0
+        };
+        
+        this.init();
+    }
+    
+    init() {
+        this.setupCanvas();
+        this.loadImage();
+        this.setupEventListeners();
+    }
+    
+    setupCanvas() {
+        // Set canvas size to match container
+        this.canvas.width = this.canvas.offsetWidth;
+        this.canvas.height = this.canvas.offsetHeight;
+    }
+    
+    loadImage() {
+        this.image.onload = () => {
+            this.render();
+            if (this.config.autoRotate) {
+                this.startAutoRotate();
+            }
+        };
+        this.image.src = this.config.imagePath;
+    }
+    
+    setupEventListeners() {
+        // Mouse events
+        this.canvas.addEventListener('mousedown', this.onMouseDown.bind(this));
+        this.canvas.addEventListener('mousemove', this.onMouseMove.bind(this));
+        this.canvas.addEventListener('mouseup', this.onMouseUp.bind(this));
+        this.canvas.addEventListener('wheel', this.onWheel.bind(this));
+        
+        // Touch events for mobile
+        this.canvas.addEventListener('touchstart', this.onTouchStart.bind(this));
+        this.canvas.addEventListener('touchmove', this.onTouchMove.bind(this));
+        this.canvas.addEventListener('touchend', this.onTouchEnd.bind(this));
+        
+        // Window resize
+        window.addEventListener('resize', this.onResize.bind(this));
+    }
+    
+    onMouseDown(e) {
+        this.interaction.isDragging = true;
+        this.interaction.lastX = e.clientX;
+        this.interaction.lastY = e.clientY;
+        this.stopAutoRotate();
+    }
+    
+    onMouseMove(e) {
+        if (!this.interaction.isDragging) return;
+        
+        const deltaX = e.clientX - this.interaction.lastX;
+        const deltaY = e.clientY - this.interaction.lastY;
+        
+        // Update view angles
+        this.view.yaw += deltaX * this.config.rotationSpeed;
+        this.view.pitch -= deltaY * this.config.rotationSpeed;
+        
+        // Clamp pitch to prevent over-rotation
+        this.view.pitch = Math.max(-90, Math.min(90, this.view.pitch));
+        
+        // Normalize yaw to 0-360
+        this.view.yaw = (this.view.yaw + 360) % 360;
+        
+        this.interaction.lastX = e.clientX;
+        this.interaction.lastY = e.clientY;
+        
+        this.render();
+    }
+    
+    onMouseUp(e) {
+        this.interaction.isDragging = false;
+    }
+    
+    onWheel(e) {
+        e.preventDefault();
+        
+        // Adjust FOV for zoom
+        const zoomDelta = e.deltaY > 0 ? 5 : -5;
+        this.view.fov = Math.max(
+            this.config.minFov,
+            Math.min(this.config.maxFov, this.view.fov + zoomDelta)
+        );
+        
+        this.render();
+    }
+    
+    render() {
+        if (!this.image.complete) return;
+        
+        // Clear canvas
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        
+        // Calculate viewport from panoramic image based on current view
+        const aspect = this.canvas.width / this.canvas.height;
+        
+        // Convert view angles to image coordinates
+        const centerX = (this.view.yaw / 360) * this.image.width;
+        const centerY = this.image.height / 2 + (this.view.pitch / 180) * this.image.height;
+        
+        // Calculate source rectangle based on FOV
+        const sourceWidth = this.image.width * (this.view.fov / 360);
+        const sourceHeight = sourceWidth / aspect;
+        
+        const sx = centerX - sourceWidth / 2;
+        const sy = centerY - sourceHeight / 2;
+        
+        // Handle wrapping for panoramic images
+        this.drawWrappedImage(sx, sy, sourceWidth, sourceHeight);
+    }
+    
+    drawWrappedImage(sx, sy, sw, sh) {
+        // Handle horizontal wrapping for 360° panoramas
+        if (sx < 0) {
+            // Draw right part
+            this.ctx.drawImage(
+                this.image,
+                this.image.width + sx, sy, -sx, sh,
+                0, 0, this.canvas.width * (-sx / sw), this.canvas.height
+            );
+            // Draw left part
+            this.ctx.drawImage(
+                this.image,
+                0, sy, sw + sx, sh,
+                this.canvas.width * (-sx / sw), 0,
+                this.canvas.width * ((sw + sx) / sw), this.canvas.height
+            );
+        } else if (sx + sw > this.image.width) {
+            // Draw left part
+            const rightWidth = this.image.width - sx;
+            this.ctx.drawImage(
+                this.image,
+                sx, sy, rightWidth, sh,
+                0, 0, this.canvas.width * (rightWidth / sw), this.canvas.height
+            );
+            // Draw wrapped part
+            this.ctx.drawImage(
+                this.image,
+                0, sy, sw - rightWidth, sh,
+                this.canvas.width * (rightWidth / sw), 0,
+                this.canvas.width * ((sw - rightWidth) / sw), this.canvas.height
+            );
+        } else {
+            // Normal draw
+            this.ctx.drawImage(
+                this.image,
+                sx, sy, sw, sh,
+                0, 0, this.canvas.width, this.canvas.height
+            );
+        }
+    }
+    
+    startAutoRotate() {
+        this.autoRotateInterval = setInterval(() => {
+            this.view.yaw = (this.view.yaw + this.config.autoRotateSpeed) % 360;
+            this.render();
+        }, 16); // ~60fps
+    }
+    
+    stopAutoRotate() {
+        if (this.autoRotateInterval) {
+            clearInterval(this.autoRotateInterval);
+            this.autoRotateInterval = null;
+        }
+    }
+    
+    onResize() {
+        this.setupCanvas();
+        this.render();
+    }
+}
+```
+
+## Touch Support
+
+Implement touch events for mobile devices:
+
+```javascript
+onTouchStart(e) {
+    if (e.touches.length === 1) {
+        this.interaction.isDragging = true;
+        this.interaction.lastX = e.touches[0].clientX;
+        this.interaction.lastY = e.touches[0].clientY;
+    }
+}
+
+onTouchMove(e) {
+    e.preventDefault();
+    if (e.touches.length === 1 && this.interaction.isDragging) {
+        const deltaX = e.touches[0].clientX - this.interaction.lastX;
+        const deltaY = e.touches[0].clientY - this.interaction.lastY;
+        
+        this.view.yaw += deltaX * this.config.rotationSpeed;
+        this.view.pitch -= deltaY * this.config.rotationSpeed;
+        this.view.pitch = Math.max(-90, Math.min(90, this.view.pitch));
+        
+        this.interaction.lastX = e.touches[0].clientX;
+        this.interaction.lastY = e.touches[0].clientY;
+        
+        this.render();
+    }
+}
+```
+
+## Performance Optimization
+
+1. **Debounce resize events**
+2. **Request Animation Frame** for smooth rendering during auto-rotate
+3. **Image preloading** with loading indicators
+4. **Canvas optimization**: Use off-screen canvas for complex operations
+5. **Lazy loading** for multiple panoramas
+
+## Utility Functions (utils.js)
+
+```javascript
+// Debounce helper
+function debounce(func, wait) {
+    let timeout;
+    return function executedFunction(...args) {
+        clearTimeout(timeout);
+        timeout = setTimeout(() => func.apply(this, args), wait);
+    };
+}
+
+// Load image with promise
+function loadImage(src) {
+    return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+    });
+}
+
+// Clamp value between min and max
+function clamp(value, min, max) {
+    return Math.max(min, Math.min(max, value));
+}
+```

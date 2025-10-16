@@ -1,0 +1,151 @@
+---
+globs: *.html,*.css
+---
+
+# Frontend HTML/CSS Guidelines
+
+## HTML Structure Principles
+
+### Base Template (templates/base.html)
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Auschwitz Visual Archive - A Digital Museum">
+    <title>{% block title %}Auschwitz Visual Archive{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <header>
+        <nav>
+            <!-- Navigation menu -->
+        </nav>
+    </header>
+    
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+    
+    <footer>
+        <!-- Footer with credits, links -->
+    </footer>
+    
+    <script src="{{ url_for('static', filename='js/utils.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
+```
+
+### Viewer Template (templates/viewer.html)
+```html
+{% extends "base.html" %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/panorama-viewer.css') }}">
+{% endblock %}
+
+{% block content %}
+<div id="panorama-container">
+    <canvas id="panorama-canvas"></canvas>
+    <div id="panorama-controls">
+        <!-- Zoom controls, info button, etc. -->
+    </div>
+</div>
+<div id="info-panel" class="hidden">
+    <!-- Historical information -->
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/panorama-viewer.js') }}"></script>
+<script>
+    const viewer = new PanoramaViewer('panorama-canvas', {
+        imagePath: "{{ url_for('static', filename='panoramas/' + location + '.jpg') }}",
+        location: "{{ location }}"
+    });
+</script>
+{% endblock %}
+```
+
+## CSS Architecture
+
+### File Organization
+```
+static/css/
+├── style.css              # Main styles, layout, typography
+├── panorama-viewer.css    # Panorama viewer specific styles
+├── responsive.css         # Media queries and responsive design
+└── variables.css          # CSS custom properties
+```
+
+### Design Principles
+
+#### Color Scheme
+- Use muted, respectful colors appropriate for memorial content
+- High contrast for accessibility
+- Dark mode option for reduced eye strain during extended viewing
+
+#### Typography
+- Clear, readable fonts (system fonts or web-safe alternatives)
+- Appropriate hierarchy for headings and body text
+- Sufficient line height and letter spacing
+
+#### Layout
+```css
+/* Use CSS Grid for main layout */
+.main-layout {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    min-height: 100vh;
+}
+
+/* Flexbox for components */
+.panorama-controls {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    align-items: center;
+}
+```
+
+### Panorama Viewer Styles
+```css
+#panorama-container {
+    position: relative;
+    width: 100%;
+    height: 80vh;
+    overflow: hidden;
+    background: #000;
+}
+
+#panorama-canvas {
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+}
+
+#panorama-canvas:active {
+    cursor: grabbing;
+}
+
+#panorama-controls {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.7);
+    padding: 1rem;
+    border-radius: 8px;
+}
+```
+
+## Accessibility Requirements
+- Semantic HTML5 elements
+- ARIA labels where appropriate
+- Keyboard navigation support
+- Alt text for images
+- Focus indicators
+- Skip to content link

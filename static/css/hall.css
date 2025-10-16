@@ -1,0 +1,527 @@
+/* 全局样式 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Segoe UI', 'Microsoft YaHei', '微软雅黑', Tahoma, Arial, sans-serif;
+    background: #000000;
+    color: #ffffff;
+    line-height: 1.8;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* 背景装饰 */
+.background-decoration {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.decoration-circle {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.03;
+    filter: blur(80px);
+}
+
+.decoration-1 {
+    width: 800px;
+    height: 800px;
+    background: linear-gradient(135deg, #8b0000, #4b0082);
+    top: -200px;
+    left: -200px;
+}
+
+.decoration-2 {
+    width: 600px;
+    height: 600px;
+    background: linear-gradient(135deg, #0000cd, #00008b);
+    bottom: -150px;
+    right: -150px;
+}
+
+.decoration-3 {
+    width: 500px;
+    height: 500px;
+    background: linear-gradient(135deg, #2f4f4f, #191970);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+@keyframes float {
+    0%, 100% {
+        transform: translate(0, 0) scale(1);
+    }
+    33% {
+        transform: translate(30px, -30px) scale(1.05);
+    }
+    66% {
+        transform: translate(-20px, 20px) scale(0.95);
+    }
+}
+
+/* 主容器 */
+.hall-container {
+    position: relative;
+    z-index: 1;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 0 40px;
+}
+
+/* 头部 */
+.hall-header {
+    text-align: center;
+    padding: 120px 40px 80px;
+    background: linear-gradient(180deg, rgba(0,0,0,0.8) 0%, transparent 100%);
+}
+
+.hall-title {
+    margin-bottom: 30px;
+}
+
+.title-main {
+    display: block;
+    font-size: 5em;
+    font-weight: 900;
+    background: linear-gradient(135deg, #ffffff 0%, #b0b0b0 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 8px;
+    margin-bottom: 15px;
+    text-shadow: 0 0 80px rgba(255, 255, 255, 0.5);
+}
+
+.title-sub {
+    display: block;
+    font-size: 1.6em;
+    font-weight: 300;
+    color: #888;
+    letter-spacing: 6px;
+    font-style: italic;
+}
+
+.hall-motto {
+    font-size: 1.5em;
+    font-style: italic;
+    color: #b0b0b0;
+    margin: 30px 0;
+    padding: 20px 40px;
+    border-left: 4px solid #888;
+    border-right: 4px solid #888;
+    display: inline-block;
+}
+
+.hall-description {
+    font-size: 1.15em;
+    line-height: 2;
+    color: #d0d0d0;
+    max-width: 900px;
+    margin: 40px auto 0;
+}
+
+/* 展览区 */
+.exhibitions-section {
+    padding: 80px 0;
+}
+
+.section-title {
+    font-size: 3em;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 60px;
+    color: #ffffff;
+    position: relative;
+    padding-bottom: 20px;
+}
+
+.section-title::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100px;
+    height: 4px;
+    background: linear-gradient(90deg, transparent, #fff, transparent);
+}
+
+.exhibitions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+    gap: 40px;
+    margin-bottom: 60px;
+}
+
+@media (max-width: 500px) {
+    .exhibitions-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* 展览卡片 */
+.exhibition-card {
+    background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid #333;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    opacity: 0;
+    transform: translateY(30px);
+}
+
+.exhibition-card.available:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8);
+    border-color: #555;
+}
+
+.card-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+}
+
+/* 卡片图片 */
+.card-image {
+    position: relative;
+    height: 350px;
+    overflow: hidden;
+    background: #000;
+}
+
+.card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+    filter: grayscale(0.3);
+}
+
+.exhibition-card.available:hover .card-image img {
+    transform: scale(1.1);
+    filter: grayscale(0);
+}
+
+.card-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 60%);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 30px;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+.exhibition-card.available:hover .card-overlay {
+    opacity: 1;
+}
+
+.enter-text {
+    font-size: 1.4em;
+    font-weight: 600;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 12px 30px;
+    border-radius: 50px;
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    transition: all 0.3s ease;
+}
+
+.exhibition-card.available:hover .enter-text {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-5px);
+}
+
+/* 即将开放的卡片 */
+.coming-soon-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #1a1a1a, #0a0a0a);
+}
+
+.coming-soon-icon {
+    font-size: 6em;
+    opacity: 0.3;
+}
+
+/* 卡片内容 */
+.card-content {
+    padding: 35px 30px;
+}
+
+.card-title {
+    font-size: 2em;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 10px;
+}
+
+.card-subtitle {
+    font-size: 1.05em;
+    color: #888;
+    margin-bottom: 20px;
+    font-style: italic;
+}
+
+.card-description {
+    font-size: 1.05em;
+    line-height: 1.8;
+    color: #b0b0b0;
+    margin-bottom: 25px;
+}
+
+.card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 8px 20px;
+    border-radius: 20px;
+    font-size: 0.9em;
+    font-weight: 600;
+}
+
+.status-badge.available {
+    background: rgba(0, 255, 0, 0.1);
+    color: #00ff00;
+    border: 1px solid rgba(0, 255, 0, 0.3);
+}
+
+.status-badge.coming-soon {
+    background: rgba(255, 255, 0, 0.1);
+    color: #ffff00;
+    border: 1px solid rgba(255, 255, 0, 0.3);
+}
+
+/* 关于部分 */
+.about-section {
+    padding: 80px 0;
+    background: linear-gradient(180deg, transparent 0%, rgba(20, 20, 20, 0.5) 100%);
+}
+
+.about-content {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.about-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 40px;
+    margin-top: 60px;
+}
+
+.about-card {
+    background: rgba(255, 255, 255, 0.02);
+    padding: 40px 30px;
+    border-radius: 15px;
+    border: 1px solid #333;
+    text-align: center;
+    transition: all 0.4s ease;
+}
+
+.about-card:hover {
+    background: rgba(255, 255, 255, 0.05);
+    transform: translateY(-5px);
+    border-color: #555;
+}
+
+.about-icon {
+    font-size: 4em;
+    margin-bottom: 20px;
+}
+
+.about-card h3 {
+    font-size: 1.6em;
+    font-weight: 600;
+    color: #ffffff;
+    margin-bottom: 20px;
+}
+
+.about-card p {
+    font-size: 1.05em;
+    line-height: 1.8;
+    color: #b0b0b0;
+}
+
+/* 页脚 */
+.hall-footer {
+    padding: 60px 40px;
+    text-align: center;
+    border-top: 1px solid #333;
+    background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.8) 100%);
+}
+
+.footer-content {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.footer-text {
+    font-size: 1.3em;
+    font-weight: 600;
+    color: #ffffff;
+    margin-bottom: 15px;
+}
+
+.footer-copyright {
+    font-size: 1em;
+    color: #888;
+    margin-bottom: 10px;
+}
+
+.footer-note {
+    font-size: 0.95em;
+    color: #666;
+    font-style: italic;
+}
+
+/* 响应式设计 */
+@media (max-width: 1200px) {
+    .exhibitions-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .about-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .hall-container {
+        padding: 0 20px;
+    }
+
+    .hall-header {
+        padding: 80px 20px 60px;
+    }
+
+    .title-main {
+        font-size: 3em;
+        letter-spacing: 4px;
+    }
+
+    .title-sub {
+        font-size: 1.2em;
+        letter-spacing: 3px;
+    }
+
+    .hall-motto {
+        font-size: 1.2em;
+        padding: 15px 20px;
+    }
+
+    .section-title {
+        font-size: 2.2em;
+    }
+
+    .exhibitions-grid {
+        gap: 30px;
+    }
+
+    .card-image {
+        height: 250px;
+    }
+
+    .card-title {
+        font-size: 1.6em;
+    }
+
+    .about-card {
+        padding: 30px 25px;
+    }
+}
+
+@media (max-width: 480px) {
+    .title-main {
+        font-size: 2.2em;
+        letter-spacing: 2px;
+    }
+
+    .title-sub {
+        font-size: 1em;
+        letter-spacing: 2px;
+    }
+
+    .hall-motto {
+        font-size: 1em;
+        padding: 12px 15px;
+    }
+
+    .hall-description {
+        font-size: 1em;
+    }
+
+    .section-title {
+        font-size: 1.8em;
+    }
+
+    .card-content {
+        padding: 25px 20px;
+    }
+
+    .card-title {
+        font-size: 1.4em;
+    }
+
+    .card-image {
+        height: 200px;
+    }
+
+    .about-icon {
+        font-size: 3em;
+    }
+
+    .card-overlay {
+        opacity: 1;
+    }
+
+    .enter-text {
+        font-size: 1.1em;
+        padding: 10px 24px;
+    }
+}
+
+/* 打印样式 */
+@media print {
+    .background-decoration {
+        display: none;
+    }
+
+    body {
+        background: white;
+        color: black;
+    }
+
+    .exhibition-card {
+        page-break-inside: avoid;
+        border: 1px solid #000;
+    }
+}

@@ -1,0 +1,87 @@
+---
+globs: *.py
+---
+
+# Flask Backend Guidelines
+
+## Application Structure
+
+### Main Application File (app.py)
+```python
+from flask import Flask, render_template, send_from_directory
+import os
+
+app = Flask(__name__)
+
+# Configuration
+app.config['PANORAMA_FOLDER'] = 'static/panoramas'
+app.config['MAX_CONTENT_LENGTH'] = 50 * 1024 * 1024  # 50MB max file size
+
+@app.route('/')
+def index():
+    """Homepage with overview and navigation"""
+    return render_template('index.html')
+
+@app.route('/viewer/<location>')
+def viewer(location):
+    """Panoramic viewer for specific location"""
+    return render_template('viewer.html', location=location)
+
+@app.route('/api/panoramas')
+def get_panoramas():
+    """API endpoint to list available panoramas"""
+    # Return JSON list of available panoramas
+    pass
+```
+
+## Key Practices
+
+### Route Organization
+- Use blueprints for organizing routes into logical groups (e.g., main pages, API endpoints)
+- Keep route handlers focused and delegate complex logic to service functions
+
+### Image Handling
+- Use `send_from_directory()` for serving panoramic images securely
+- Implement caching headers for better performance
+- Consider image format optimization (WebP for modern browsers, fallback to JPEG)
+
+### Error Handling
+```python
+@app.errorhandler(404)
+def not_found(error):
+    return render_template('404.html'), 404
+
+@app.errorhandler(500)
+def internal_error(error):
+    return render_template('500.html'), 500
+```
+
+### Configuration Management
+- Use environment variables for sensitive configuration
+- Create separate config files for development/production
+- Store panorama paths and metadata in configuration
+
+### Dependencies (requirements.txt)
+```
+Flask==3.0.0
+Pillow==10.0.0  # For image processing if needed
+python-dotenv==1.0.0  # For environment variables
+```
+
+## API Endpoints Design
+
+### GET /api/panoramas
+Returns list of available panoramic locations with metadata
+
+### GET /api/panorama/<location>
+Returns detailed information about specific panorama including:
+- Image path
+- Resolution
+- Historical description
+- Hotspot coordinates (if applicable)
+
+## Security Considerations
+- Validate all file paths to prevent directory traversal attacks
+- Implement rate limiting for API endpoints
+- Use appropriate CORS headers if needed
+- Sanitize any user input (if implementing search/comments features)

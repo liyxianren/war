@@ -1,0 +1,607 @@
+/* 全局样式 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Segoe UI', 'Microsoft YaHei', '微软雅黑', Tahoma, Arial, sans-serif;
+    background: #0a0a0a;
+    color: #e8e8e8;
+    line-height: 1.8;
+    min-height: 100vh;
+}
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 30px;
+}
+
+/* 返回按钮 */
+.back-button {
+    position: fixed;
+    top: 30px;
+    left: 30px;
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    padding: 12px 24px;
+    border-radius: 50px;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 600;
+    z-index: 1000;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: all 0.3s ease;
+}
+
+.back-button:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateX(-5px);
+}
+
+/* 头部 */
+.exhibition-header {
+    position: relative;
+    background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 50%, #1a1a1a 100%);
+    padding: 120px 30px 80px;
+    text-align: center;
+    border-bottom: 1px solid #333;
+    overflow: hidden;
+}
+
+.header-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background:
+        radial-gradient(circle at 20% 50%, rgba(139, 0, 0, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 50%, rgba(0, 0, 139, 0.1) 0%, transparent 50%);
+    pointer-events: none;
+}
+
+.exhibition-title {
+    font-size: 4em;
+    font-weight: 800;
+    color: #ffffff;
+    margin-bottom: 20px;
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
+    letter-spacing: 3px;
+    position: relative;
+    z-index: 1;
+}
+
+.exhibition-subtitle {
+    font-size: 1.4em;
+    color: #b0b0b0;
+    margin-bottom: 30px;
+    letter-spacing: 2px;
+    position: relative;
+    z-index: 1;
+}
+
+.exhibition-description {
+    font-size: 1.1em;
+    color: #d0d0d0;
+    line-height: 2;
+    max-width: 800px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+}
+
+/* 时间线导航 */
+.timeline-nav {
+    position: sticky;
+    top: 0;
+    background: rgba(10, 10, 10, 0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid #333;
+    z-index: 100;
+    padding: 20px 0;
+}
+
+.timeline {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.timeline-point {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-decoration: none;
+    color: #999;
+    transition: all 0.3s ease;
+    padding: 10px 15px;
+    border-radius: 10px;
+    position: relative;
+}
+
+.timeline-point:hover,
+.timeline-point.active {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.point-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    font-weight: 700;
+    margin-bottom: 5px;
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.timeline-point:hover .point-number,
+.timeline-point.active .point-number {
+    border-color: #fff;
+    background: rgba(255, 255, 255, 0.2);
+    transform: scale(1.1);
+}
+
+.point-label {
+    font-size: 0.9em;
+    text-align: center;
+    max-width: 100px;
+}
+
+/* 图片展示区 */
+.gallery-section {
+    padding: 60px 0;
+}
+
+.image-exhibition {
+    margin-bottom: 100px;
+    scroll-margin-top: 150px;
+}
+
+.exhibition-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 50px;
+    background: linear-gradient(135deg, #1a1a1a 0%, #252525 100%);
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid #333;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* 左侧图片 */
+.exhibition-image {
+    position: relative;
+}
+
+.image-wrapper {
+    position: relative;
+    height: 100%;
+    min-height: 600px;
+}
+
+.image-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.image-caption {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 100%);
+    padding: 40px 30px 30px;
+    color: #fff;
+}
+
+.caption-number {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 0.9em;
+    margin-right: 10px;
+    font-weight: 600;
+}
+
+.caption-title {
+    font-size: 1.8em;
+    font-weight: 700;
+}
+
+/* 右侧内容 */
+.exhibition-content {
+    padding: 50px 40px;
+    overflow-y: auto;
+    max-height: 800px;
+}
+
+.exhibition-content::-webkit-scrollbar {
+    width: 8px;
+}
+
+.exhibition-content::-webkit-scrollbar-track {
+    background: #1a1a1a;
+    border-radius: 4px;
+}
+
+.exhibition-content::-webkit-scrollbar-thumb {
+    background: #444;
+    border-radius: 4px;
+}
+
+.exhibition-content::-webkit-scrollbar-thumb:hover {
+    background: #666;
+}
+
+.content-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 40px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #333;
+}
+
+.content-title {
+    font-size: 2.2em;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.content-number {
+    font-size: 3em;
+    font-weight: 800;
+    color: rgba(255, 255, 255, 0.1);
+}
+
+.content-section {
+    margin-bottom: 40px;
+}
+
+.section-title {
+    font-size: 1.4em;
+    font-weight: 600;
+    color: #ffffff;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.title-icon {
+    font-size: 1.2em;
+}
+
+.section-text {
+    font-size: 1.05em;
+    line-height: 1.9;
+    color: #d0d0d0;
+    text-align: justify;
+}
+
+.section-text.significance {
+    background: rgba(139, 0, 0, 0.1);
+    border-left: 4px solid #8b0000;
+    padding: 20px;
+    border-radius: 8px;
+    font-style: italic;
+}
+
+/* 细节列表 */
+.details-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.detail-item {
+    display: flex;
+    gap: 15px;
+    background: rgba(255, 255, 255, 0.03);
+    padding: 20px;
+    border-radius: 10px;
+    border-left: 3px solid #555;
+    transition: all 0.3s ease;
+}
+
+.detail-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-left-color: #888;
+    transform: translateX(5px);
+}
+
+.detail-marker {
+    color: #888;
+    font-size: 1.2em;
+    flex-shrink: 0;
+}
+
+.detail-content {
+    font-size: 1em;
+    line-height: 1.8;
+    color: #d0d0d0;
+}
+
+.detail-content strong {
+    color: #ffffff;
+    display: block;
+    margin-bottom: 5px;
+}
+
+/* 总结部分 */
+.conclusion-section {
+    background: linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%);
+    padding: 80px 30px;
+    border-top: 1px solid #333;
+}
+
+.conclusion-title {
+    text-align: center;
+    font-size: 3em;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 60px;
+}
+
+.conclusion-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 40px;
+}
+
+.conclusion-card {
+    background: rgba(255, 255, 255, 0.03);
+    padding: 40px;
+    border-radius: 15px;
+    border: 1px solid #333;
+    transition: all 0.3s ease;
+}
+
+.conclusion-card:hover {
+    background: rgba(255, 255, 255, 0.05);
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.conclusion-card h3 {
+    font-size: 1.6em;
+    font-weight: 600;
+    color: #ffffff;
+    margin-bottom: 20px;
+}
+
+.conclusion-card p {
+    font-size: 1.05em;
+    line-height: 1.9;
+    color: #d0d0d0;
+}
+
+/* 页脚 */
+.site-footer {
+    background: #000000;
+    padding: 50px 30px;
+    text-align: center;
+    border-top: 1px solid #333;
+}
+
+.footer-quote {
+    font-size: 1.3em;
+    font-style: italic;
+    color: #b0b0b0;
+    margin-bottom: 30px;
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.memorial-text {
+    font-size: 1.1em;
+    color: #999;
+    margin: 20px 0;
+}
+
+.footer-copyright {
+    font-size: 0.95em;
+    color: #666;
+    margin-top: 10px;
+}
+
+/* 响应式设计 */
+@media (max-width: 1200px) {
+    .exhibition-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .image-wrapper {
+        min-height: 400px;
+    }
+
+    .exhibition-content {
+        max-height: none;
+    }
+}
+
+@media (max-width: 768px) {
+    .exhibition-title {
+        font-size: 2.5em;
+    }
+
+    .exhibition-subtitle {
+        font-size: 1.1em;
+    }
+
+    .timeline {
+        justify-content: flex-start;
+        overflow-x: auto;
+        padding-bottom: 10px;
+    }
+
+    .timeline-point {
+        flex-shrink: 0;
+    }
+
+    .point-label {
+        display: none;
+    }
+
+    .conclusion-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .back-button {
+        top: 15px;
+        left: 15px;
+        padding: 10px 20px;
+        font-size: 14px;
+    }
+
+    .content-title {
+        font-size: 1.6em;
+    }
+
+    .exhibition-content {
+        padding: 30px 25px;
+    }
+}
+
+@media (max-width: 480px) {
+    .container {
+        padding: 0 15px;
+    }
+
+    .exhibition-header {
+        padding: 90px 15px 50px;
+    }
+
+    .exhibition-title {
+        font-size: 1.8em;
+        letter-spacing: 1px;
+    }
+
+    .exhibition-subtitle {
+        font-size: 0.95em;
+        letter-spacing: 1px;
+    }
+
+    .exhibition-description {
+        font-size: 1em;
+        line-height: 1.8;
+    }
+
+    .timeline-nav {
+        padding: 15px 0;
+    }
+
+    .timeline {
+        gap: 8px;
+        padding: 0 10px;
+    }
+
+    .timeline-point {
+        padding: 8px 10px;
+    }
+
+    .point-number {
+        width: 36px;
+        height: 36px;
+        font-size: 0.9em;
+    }
+
+    .image-wrapper {
+        min-height: 250px;
+    }
+
+    .image-caption {
+        padding: 20px 15px 15px;
+    }
+
+    .caption-number {
+        font-size: 0.8em;
+        padding: 4px 12px;
+    }
+
+    .caption-title {
+        font-size: 1.3em;
+    }
+
+    .exhibition-content {
+        padding: 25px 20px;
+    }
+
+    .content-title {
+        font-size: 1.4em;
+    }
+
+    .content-number {
+        font-size: 2em;
+    }
+
+    .section-title {
+        font-size: 1.2em;
+    }
+
+    .section-text {
+        font-size: 0.95em;
+        line-height: 1.8;
+    }
+
+    .detail-item {
+        padding: 15px;
+        gap: 10px;
+    }
+
+    .detail-content {
+        font-size: 0.95em;
+    }
+
+    .conclusion-title {
+        font-size: 1.8em;
+        margin-bottom: 40px;
+    }
+
+    .conclusion-card {
+        padding: 25px 20px;
+    }
+
+    .conclusion-card h3 {
+        font-size: 1.3em;
+    }
+
+    .conclusion-card p {
+        font-size: 0.95em;
+    }
+
+    .footer-quote {
+        font-size: 1.1em;
+    }
+
+    .memorial-text {
+        font-size: 1em;
+    }
+
+    .gallery-section {
+        padding: 40px 0;
+    }
+
+    .image-exhibition {
+        margin-bottom: 60px;
+    }
+}
